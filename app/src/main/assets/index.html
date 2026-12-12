@@ -23,4 +23,384 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
     }
-    .app { display: flex; flex-direction: column; height: 10
+    .app { display: flex; flex-direction: column; height: 100dvh; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .title-wrap { display: flex; align-items: center; gap: 8px; }
+    .title { font-size: 16px; font-weight: 600; margin: 0; }
+    .badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .empty {
+      margin: auto;
+      text-align: center;
+      max-width: 300px;
+    }
+    .empty h2 { margin: 0 0 6px; font-size: 22px; font-weight: 500; }
+    .empty p { margin: 0; font-size: 13px; color: var(--muted); }
+    .row { display: flex; flex-direction: column; gap: 4px; }
+    .row.user { align-items: flex-end; }
+    .row.assistant { align-items: flex-start; }
+    .bubble {
+      max-width: 88%;
+      padding: 11px 14px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .row.user .bubble {
+      background: var(--user-bubble);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+    .row.assistant .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+    .row.error .bubble {
+      background: #2a1215;
+      border: 1px solid #7f1d1d;
+      color: #fecaca;
+      max-width: 100%;
+    }
+    .code-block {
+      margin-top: 8px;
+      background: #060709;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .code-head button {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .code-block pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .composer {
+      padding: 10px 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 140px;
+      resize: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .send {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: var(--user-bubble);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .send:disabled { opacity: 0.45; }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      z-index: 10;
+    }
+    .backdrop.open { display: block; }
+    .sheet {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 18px 16px 24px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 20;
+    }
+    .sheet.open { display: flex; }
+    .sheet h3 { margin: 0 0 4px; font-size: 16px; }
+    .sheet label { font-size: 12px; color: var(--muted); }
+    .sheet input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    .save-btn {
+      margin-top: 6px;
+      background: var(--user-bubble);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" id="backdrop" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet">
+    <h3>Connection Settings</h3>
+    <label for="endpoint">Vercel Endpoint</label>
+    <input id="endpoint" placeholder="https://your-project.vercel.app/api/chat" />
+    <label for="model">Model</label>
+    <input id="model" placeholder="claude-sonnet-4-5" />
+    <button class="save-btn" type="button" onclick="saveSettings()">Save</button>
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="title-wrap">
+        <h1 class="title">Zamlod</h1>
+        <span class="badge" id="modelBadge">code</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="icon-btn" type="button" onclick="newChat()">New</button>
+        <button class="icon-btn" type="button" onclick="openSheet()">Settings</button>
+      </div>
+    </header>
+
+    <main class="messages" id="messages">
+      <div class="empty" id="empty">
+        <h2>What are we building?</h2>
+        <p>Ask for code, debugging, or architecture. Configure your Vercel route in Settings.</p>
+      </div>
+    </main>
+
+    <div class="composer">
+      <textarea id="input" rows="1" placeholder="Message Zamlod..." oninput="grow(this)"></textarea>
+      <button class="send" id="sendBtn" type="button" onclick="send()">↑</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_CFG = "zamlod_ui_cfg_v1";
+    const SYSTEM_PROMPT = "You are Zamlod, a helpful, concise AI coding assistant. Reply naturally and provide complete, runnable code when asked.";
+    let chat = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function getCfg() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}"); } catch { return {}; }
+    }
+
+    function openSheet() {
+      const cfg = getCfg();
+      $("endpoint").value = cfg.endpoint || "";
+      $("model").value = cfg.model || "claude-sonnet-4-5";
+      $("backdrop").classList.add("open");
+      $("sheet").classList.add("open");
+    }
+
+    function closeSheet() {
+      $("backdrop").classList.remove("open");
+      $("sheet").classList.remove("open");
+    }
+
+    function saveSettings() {
+      const cfg = {
+        endpoint: $("endpoint").value.trim(),
+        model: $("model").value.trim() || "claude-sonnet-4-5"
+      };
+      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+      $("modelBadge").textContent = cfg.model;
+      closeSheet();
+    }
+
+    function newChat() {
+      chat = [];
+      render();
+    }
+
+    function grow(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 140) + "px";
+    }
+
+    function copyText(text) {
+      if (window.ZamlodBridge && typeof window.ZamlodBridge.copyToClipboard === "function") {
+        window.ZamlodBridge.copyToClipboard(text);
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+      }
+    }
+
+    function appendFormattedContent(container, text) {
+      const parts = text.split(/```([\w-]*)\n([\s\S]*?)```/g);
+      for (let i = 0; i < parts.length; i += 3) {
+        const prose = parts[i];
+        if (prose && prose.trim()) {
+          const p = document.createElement("div");
+          p.textContent = prose.trim();
+          container.appendChild(p);
+        }
+        const lang = parts[i + 1];
+        const code = parts[i + 2];
+        if (code !== undefined) {
+          const block = document.createElement("div");
+          block.className = "code-block";
+          const head = document.createElement("div");
+          head.className = "code-head";
+          const span = document.createElement("span");
+          span.textContent = lang || "code";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "Copy";
+          btn.onclick = () => copyText(code);
+          head.appendChild(span);
+          head.appendChild(btn);
+          const pre = document.createElement("pre");
+          pre.textContent = code.replace(/\n$/, "");
+          block.appendChild(head);
+          block.appendChild(pre);
+          container.appendChild(block);
+        }
+      }
+    }
+
+    function render() {
+      const box = $("messages");
+      box.innerHTML = "";
+      if (!chat.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.innerHTML = "<h2>What are we building?</h2><p>Ask for code, debugging, or architecture. Configure your Vercel route in Settings.</p>";
+        box.appendChild(empty);
+        return;
+      }
+      chat.forEach((m) => {
+        const row = document.createElement("div");
+        row.className = "row " + m.role;
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        if (m.role === "assistant") {
+          appendFormattedContent(bubble, m.content);
+        } else {
+          bubble.textContent = m.content;
+        }
+        row.appendChild(bubble);
+        box.appendChild(row);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function send() {
+      const input = $("input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const cfg = getCfg();
+      if (!cfg.endpoint) {
+        openSheet();
+        return;
+      }
+
+      input.value = "";
+      grow(input);
+      chat.push({ role: "user", content: text });
+      render();
+
+      const history = chat
+        .filter((m) => m.role === "user" || m.role === "assistant")
+        .map((m) => ({ role: m.role, content: m.content }));
+
+      $("sendBtn").disabled = true;
+      try {
+        const res = await fetch(cfg.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: cfg.model || "claude-sonnet-4-5",
+            system: SYSTEM_PROMPT,
+            messages: history
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || data.message || ("HTTP " + res.status));
+        }
+        const reply = data.reply || data.content?.[0]?.text || data.choices?.[0]?.message?.content || "No response text.";
+        chat.push({ role: "assistant", content: reply });
+      } catch (err) {
+        chat.push({ role: "error", content: err.message || "Request failed" });
+      } finally {
+        $("sendBtn").disabled = false;
+        render();
+      }
+    }
+
+    $("modelBadge").textContent = getCfg().model || "code";
+    render();
+  </script>
+</body>
+</html>
