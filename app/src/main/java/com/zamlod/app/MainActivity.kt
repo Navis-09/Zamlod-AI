@@ -37,7 +37,6 @@ class MainActivity : AppCompatActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
-            settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_POLICY
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
             addJavascriptInterface(ZamlodBridge(), "ZamlodBridge")
