@@ -268,20 +268,21 @@
     }
 
     function saveSettings() {
-      const cfg = {
-        endpoint: $("endpoint").value.trim(),
-        model: $("model").value.trim() || "claude-sonnet-4-5"
-      };
-      localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
-      $("modelBadge").textContent = cfg.model;
-      closeSheet();
-    }
+      const DEFAULT_ENDPOINT = "https://zamlod-ai.vercel.app/api/chat";
+const DEFAULT_MODEL = "gemini-2.5-flash";
+const STORAGE_CFG = "zamlod_ui_cfg_locked_v1";
 
-    function newChat() {
-      chat = [];
-      render();
-    }
-
+function getCfg() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_CFG) || "{}");
+    return {
+      endpoint: (saved.endpoint || DEFAULT_ENDPOINT).trim(),
+      model: (saved.model || DEFAULT_MODEL).trim()
+    };
+  } catch {
+    return { endpoint: DEFAULT_ENDPOINT, model: DEFAULT_MODEL };
+  }
+}
     function grow(el) {
       el.style.height = "auto";
       el.style.height = Math.min(el.scrollHeight, 140) + "px";
